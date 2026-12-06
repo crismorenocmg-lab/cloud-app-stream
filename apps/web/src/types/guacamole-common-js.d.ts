@@ -6,15 +6,17 @@ declare module 'guacamole-common-js' {
   class Display {
     getElement(): HTMLElement;
     scale(scale: number): void;
+    getScale(): number;
     getWidth(): number;
     getHeight(): number;
+    onresize: ((width: number, height: number) => void) | null;
   }
 
   class Mouse {
     constructor(element: HTMLElement);
-    onmousedown: ((state: unknown) => void) | null;
-    onmouseup: ((state: unknown) => void) | null;
-    onmousemove: ((state: unknown) => void) | null;
+    onmousedown: ((state: { x: number; y: number }) => void) | null;
+    onmouseup: ((state: { x: number; y: number }) => void) | null;
+    onmousemove: ((state: { x: number; y: number }) => void) | null;
   }
 
   class Keyboard {

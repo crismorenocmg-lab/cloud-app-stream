@@ -24,7 +24,9 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
   qemu-guest-agent xrdp openbox xorg dbus-x11 policykit-1
 
 systemctl enable --now qemu-guest-agent
+usermod -aG ssl-cert xrdp 2>/dev/null || true
 systemctl enable --now xrdp
+systemctl restart xrdp
 
 echo "[2/5] Creando usuario sin privilegios '${KIOSK_USER}'..."
 if ! id "${KIOSK_USER}" &>/dev/null; then
@@ -52,6 +54,10 @@ cat > "${KIOSK_HOME}/.config/openbox/rc.xml" <<'EOF'
   <applications>
     <application class="*">
       <decor>no</decor>
+      <position force="yes">
+        <x>0</x>
+        <y>0</y>
+      </position>
       <maximized>yes</maximized>
     </application>
   </applications>

@@ -60,8 +60,8 @@ export default function DashboardPage() {
     try {
       const started = await api.startSession(
         app.id,
-        Math.max(1024, window.innerWidth),
-        Math.max(768, window.innerHeight - 48),
+        Math.max(800, window.innerWidth),
+        Math.max(600, window.innerHeight - 48),
       );
       setActiveSession(started);
     } catch (err) {

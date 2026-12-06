@@ -46,9 +46,21 @@ export function AppStreamViewer({ session, onExit }: Props) {
     const client = new Guacamole.Client(tunnel);
     clientRef.current = client;
 
-    const displayEl = client.getDisplay().getElement();
+    const display = client.getDisplay();
+    const displayEl = display.getElement();
     container.innerHTML = '';
     container.appendChild(displayEl);
+
+    const fitDisplayToContainer = () => {
+      if (!container) return;
+      const dw = display.getWidth();
+      const dh = display.getHeight();
+      if (!dw || !dh) return;
+      const scale = Math.min(container.clientWidth / dw, container.clientHeight / dh);
+      display.scale(scale);
+    };
+
+    display.onresize = fitDisplayToContainer;
 
     client.onstatechange = (state) => {
       setConnState(state);
@@ -71,6 +83,9 @@ export function AppStreamViewer({ session, onExit }: Props) {
 
     const mouse = new Guacamole.Mouse(displayEl);
     mouse.onmousedown = mouse.onmouseup = mouse.onmousemove = (mouseState) => {
+      const scale = display.getScale() || 1;
+      mouseState.x = Math.round(mouseState.x / scale);
+      mouseState.y = Math.round(mouseState.y / scale);
       client.sendMouseState(mouseState);
     };
 
@@ -86,6 +101,7 @@ export function AppStreamViewer({ session, onExit }: Props) {
     const handleResize = () => {
       if (!container) return;
       client.sendSize(container.clientWidth, container.clientHeight);
+      fitDisplayToContainer();
     };
     window.addEventListener('resize', handleResize);
 
@@ -205,7 +221,7 @@ export function AppStreamViewer({ session, onExit }: Props) {
 
       {/* Área de streaming de la aplicación aislada */}
       <div className="relative flex-1 overflow-hidden">
-        <div ref={containerRef} className="h-full w-full cursor-default" />
+        <div ref={containerRef} className="flex h-full w-full items-center justify-center cursor-default" />
 
         {errorMsg && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-950/90 p-6">

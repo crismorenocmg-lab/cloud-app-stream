@@ -49,7 +49,6 @@ export class ProxmoxService {
       method,
       headers: {
         Authorization: `PVEAPIToken=${this.tokenId}=${this.tokenSecret}`,
-        'Content-Type': 'application/json',
       },
     });
 
