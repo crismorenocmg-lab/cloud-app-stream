@@ -1,0 +1,18 @@
+{
+  "name": "cloud-app-stream",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma web 100% a medida para streaming de aplicaciones aisladas sobre Proxmox VE (Opción 1: guacd headless + RemoteApp RAIL + Linux xrdp Kiosk)",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run start:dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build": "npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "test:api": "npm --workspace=apps/api run test",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down"
+  }
+}

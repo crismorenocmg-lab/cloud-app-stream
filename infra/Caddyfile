@@ -1,0 +1,32 @@
+{$PUBLIC_DOMAIN} {
+    encode gzip zstd
+
+    # API REST del Backend Orquestador
+    handle /api/* {
+        reverse_proxy host.docker.internal:4000
+    }
+
+    # Túnel WebSocket de Streaming (guacamole-lite)
+    handle /ws/stream* {
+        reverse_proxy host.docker.internal:8080 {
+            header_up Upgrade {http.request.header.Upgrade}
+            header_up Connection {http.request.header.Connection}
+            transport http {
+                read_timeout 0
+                write_timeout 0
+            }
+        }
+    }
+
+    # Portal Web a Medida (Next.js)
+    handle {
+        reverse_proxy host.docker.internal:3000
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+}

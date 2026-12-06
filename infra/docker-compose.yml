@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloudapp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cloudapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_strong_db_password}
+      POSTGRES_DB: ${POSTGRES_DB:-cloudapp}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cloudapp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: cloudapp-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  guacd:
+    image: guacamole/guacd:1.5.5
+    container_name: cloudapp-guacd
+    restart: unless-stopped
+    # Solo accesible internamente para el backend NestJS (nunca exponer 4822 a Internet)
+    ports:
+      - "127.0.0.1:4822:4822"
+    volumes:
+      - guac_drives:/var/lib/cloud-app-stream/drives
+    environment:
+      GUACD_LOG_LEVEL: info
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: cloudapp-caddy
+    restart: unless-stopped
+    profiles: ["production"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-apps.tudominio.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  postgres_data:
+  redis_data:
+  guac_drives:
+  caddy_data:
+  caddy_config:
